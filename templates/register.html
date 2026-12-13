@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Register</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='register.css') }}">
+</head>
+<body>
+<nav class="navbar">
+    <div class="logo">
+        🤖 Echobot
+    </div>
+
+    <ul class="nav-links">
+        <li><a href="/">Home</a></li>
+        <li><a href="#">Features</a></li>
+        <li><a href="/contact">Contact</a></li>
+        <li><a href="/login" class="nav-btn">Login</a></li>
+    </ul>
+</nav>
+
+
+
+<!-- ================= PAGE ================= -->
+<div class="page-container">
+
+    <div class="auth-wrapper">
+
+        <!-- LEFT FORM -->
+        <div class="auth-card">
+            <h2>Create Account</h2>
+            <p class="subtitle">Join us and get started</p>
+
+            <form method="POST">
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" name="email" placeholder="Enter email" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="Create password" required>
+                </div>
+
+                <button type="submit">REGISTER</button>
+            </form>
+
+            <div class="switch">
+                Already have an account?
+                <a href="/login">Login</a>
+            </div>
+        </div>
+
+        <!-- RIGHT IMAGE -->
+        <div class="auth-illustration">
+            <img src="{{ url_for('static', filename='register.jpg') }}" alt="AI Illustration">
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

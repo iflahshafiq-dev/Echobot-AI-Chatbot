@@ -1,0 +1,65 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='login.css') }}">
+</head>
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar">
+    <div class="logo">🤖 Echobot</div>
+    <ul class="nav-links">
+        <li><a href="#">Home</a></li>
+        <li><a href="#">Features</a></li>
+        <li><a href="/contact" class="nav-btn">Contact</a></li>
+        <!-- login.html -->
+        <li><a href="/register" class="nav-btn">Sign Up</a></li>
+    </ul>
+</nav>
+
+<!-- ================= LOGIN CARD ================= -->
+<div class="page-container">
+
+    <div class="auth-wrapper">
+
+        <!-- LEFT LOGIN -->
+        <div class="auth-card">
+            <h2>Welcome Back</h2>
+            <p class="subtitle">Login to continue</p>
+
+            <form method="POST">
+                <div class="input-group">
+                    <label>Email</label>
+                    <input type="email" name="email" placeholder="Enter email" required>
+                </div>
+
+                <div class="input-group">
+                    <label>Password</label>
+                    <input type="password" name="password" placeholder="Enter password" required>
+                </div>
+
+                <div class="options">
+                    <label><input type="checkbox"> Remember me</label>
+                    <a href="#">Forgot password?</a>
+                </div>
+
+                <button type="submit">LOGIN</button>
+            </form>
+
+            <div class="switch">
+                Don't have an account?
+                <a href="/register">Register</a>
+            </div>
+        </div>
+
+        <!-- RIGHT IMAGE -->
+        <div class="auth-illustration">
+            <img src="{{ url_for('static', filename='bot1.png') }}" alt="AI Robot">
+        </div>
+
+    </div>
+</div>
+
+</body>
+</html>

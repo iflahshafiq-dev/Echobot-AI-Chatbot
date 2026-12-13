@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Echobot - Chat</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='chat.css') }}">
+    <style>
+        :root {
+            --bg: #050816;
+            --card: rgba(15, 23, 42, 0.85);
+            --accent: #6366f1;
+            --accent-soft: rgba(99, 102, 241, 0.12);
+            --text: #e5e7eb;
+            --muted: #9ca3af;
+            --danger: #ef4444;
+            --radius-lg: 18px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+            background: radial-gradient(circle at top, #111827 0, #020617 45%, #000 100%);
+            color: var(--text);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        a {
+            color: inherit;
+            text-decoration: none;
+        }
+
+        /* Navbar */
+        .navbar {
+            position: sticky;
+            top: 0;
+            z-index: 20;
+            backdrop-filter: blur(18px);
+            background: linear-gradient(
+                135deg,
+                rgba(15, 23, 42, 0.92),
+                rgba(15, 23, 42, 0.75)
+            );
+            border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+        }
+
+        .navbar-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0.75rem 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1.5rem;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+            font-size: 1.1rem;
+            letter-spacing: 0.03em;
+        }
+
+        .logo span {
+            font-size: 1.4rem;
+        }
+
+        .nav-links {
+            list-style: none;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .nav-links a {
+            padding: 0.45rem 0.9rem;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            color: var(--muted);
+            transition: all 0.2s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--text);
+            background: rgba(31, 41, 55, 0.9);
+        }
+
+        .nav-btn {
+            background: var(--accent-soft);
+            color: var(--text);
+            border: 1px solid rgba(129, 140, 248, 0.4);
+        }
+
+        .nav-btn:hover {
+            background: var(--accent);
+            color: white;
+        }
+
+        .nav-toggle {
+            display: none;
+            border: none;
+            background: transparent;
+            color: var(--text);
+            font-size: 1.4rem;
+            cursor: pointer;
+        }
+
+        /* Main layout */
+        .page-wrapper {
+            flex: 1;
+            display: flex;
+            justify-content: center;
+            padding: 1.5rem 1rem 2rem;
+        }
+
+        .chat-container {
+            width: 100%;
+            max-width: 1100px;
+            display: grid;
+            grid-template-columns: minmax(0, 2.1fr) minmax(0, 1.4fr);
+            gap: 1.5rem;
+        }
+
+        /* Left: Chat widget */
+        .chat-card {
+            background: var(--card);
+            border-radius: 24px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            box-shadow:
+                0 18px 45px rgba(15, 23, 42, 0.65),
+                0 0 0 1px rgba(15, 23, 42, 0.4);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+
+        .chat-header {
+            padding: 1rem 1.25rem;
+            border-bottom: 1px solid rgba(31, 41, 55, 0.9);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+        }
+
+        .chat-header-left {
+            display: flex;
+            align-items: center;
+            gap: 0.8rem;
+        }
+
+        .chat-avatar {
+            width: 36px;
+            height: 36px;
+            border-radius: 999px;
+            background: radial-gradient(circle at 0 0, #22c55e, #22d3ee);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.4rem;
+        }
+
+        .chat-title {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+        }
+
+        .chat-title h1 {
+            font-size: 1rem;
+            font-weight: 600;
+        }
+
+        .chat-subtitle {
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        .status-pill {
+            font-size: 0.78rem;
+            padding: 0.35rem 0.7rem;
+            border-radius: 999px;
+            background: rgba(22, 163, 74, 0.16);
+            color: #bbf7d0;
+            border: 1px solid rgba(22, 163, 74, 0.5);
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        /* Chat body */
+        .chat-body {
+            padding: 1rem 1.25rem;
+            flex: 1;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.75rem;
+            background:
+                radial-gradient(circle at top left, rgba(56, 189, 248, 0.18), transparent 55%),
+                radial-gradient(circle at bottom right, rgba(129, 140, 248, 0.18), transparent 55%),
+                rgba(15, 23, 42, 0.88);
+        }
+
+        .chat-body::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .chat-body::-webkit-scrollbar-thumb {
+            background: rgba(148, 163, 184, 0.5);
+            border-radius: 999px;
+        }
+
+        .bot-msg,
+        .user-msg {
+            max-width: 80%;
+            padding: 0.65rem 0.9rem;
+            border-radius: 16px;
+            font-size: 0.9rem;
+            line-height: 1.4;
+        }
+
+        .bot-msg {
+            align-self: flex-start;
+            background: rgba(15, 23, 42, 0.92);
+            border: 1px solid rgba(148, 163, 184, 0.6);
+        }
+
+        .user-msg {
+            align-self: flex-end;
+            background: linear-gradient(135deg, #4f46e5, #06b6d4);
+            color: white;
+        }
+
+        .typing {
+            opacity: 0.8;
+            font-style: italic;
+        }
+
+        /* Input */
+        .chat-input {
+            padding: 0.9rem 1rem 1.1rem;
+            border-top: 1px solid rgba(31, 41, 55, 0.9);
+            display: flex;
+            gap: 0.6rem;
+            background: rgba(15, 23, 42, 0.96);
+        }
+
+        .chat-input input {
+            flex: 1;
+            padding: 0.7rem 0.85rem;
+            border-radius: 999px;
+            border: 1px solid rgba(75, 85, 99, 0.9);
+            background: rgba(15, 23, 42, 0.95);
+            color: var(--text);
+            font-size: 0.9rem;
+            outline: none;
+            transition: all 0.18s ease;
+        }
+
+        .chat-input input::placeholder {
+            color: #6b7280;
+        }
+
+        .chat-input input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 0 1px rgba(129, 140, 248, 0.7);
+        }
+
+        .chat-input button {
+            border: none;
+            border-radius: 999px;
+            background: linear-gradient(135deg, var(--accent), #22c55e);
+            color: white;
+            width: 42px;
+            height: 42px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.15s ease;
+            box-shadow: 0 10px 25px rgba(79, 70, 229, 0.45);
+        }
+
+        .chat-input button:hover {
+            transform: translateY(-1px);
+            filter: brightness(1.05);
+        }
+
+        .chat-input button:active {
+            transform: translateY(0);
+            box-shadow: 0 4px 12px rgba(79, 70, 229, 0.4);
+        }
+
+        /* Right: Info panel */
+        .side-card {
+            background: rgba(15, 23, 42, 0.92);
+            border-radius: 24px;
+            border: 1px solid rgba(148, 163, 184, 0.35);
+            padding: 1.25rem 1.3rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.85rem;
+        }
+
+        .side-title {
+            font-size: 0.95rem;
+            font-weight: 600;
+        }
+
+        .side-desc {
+            font-size: 0.83rem;
+            color: var(--muted);
+        }
+
+        .pill-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+        }
+
+        .pill {
+            font-size: 0.78rem;
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            background: rgba(15, 23, 42, 0.95);
+            border: 1px solid rgba(148, 163, 184, 0.5);
+            color: #e5e7eb;
+        }
+
+        /* Footer */
+        footer {
+            border-top: 1px solid rgba(31, 41, 55, 0.95);
+            background: rgba(3, 7, 18, 0.98);
+        }
+
+        .footer-inner {
+            max-width: 1100px;
+            margin: 0 auto;
+            padding: 0.8rem 1.25rem;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.5rem;
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        .footer-links {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.9rem;
+        }
+
+        .footer-links a {
+            color: var(--muted);
+        }
+
+        .footer-links a:hover {
+            color: var(--text);
+        }
+
+        /* Responsive */
+        @media (max-width: 900px) {
+            .chat-container {
+                grid-template-columns: minmax(0, 1fr);
+            }
+            .side-card {
+                order: -1;
+            }
+        }
+
+        @media (max-width: 720px) {
+            .navbar-inner {
+                padding-inline: 0.9rem;
+            }
+
+            .nav-links {
+                position: absolute;
+                top: 100%;
+                right: 0;
+                left: 0;
+                padding: 0.75rem 1rem 0.9rem;
+                background: rgba(15, 23, 42, 0.98);
+                border-bottom: 1px solid rgba(31, 41, 55, 0.95);
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 0.4rem;
+                transform: translateY(-16px);
+                opacity: 0;
+                pointer-events: none;
+                transition: opacity 0.2s ease, transform 0.2s ease;
+            }
+
+            .nav-links.open {
+                opacity: 1;
+                pointer-events: auto;
+                transform: translateY(0);
+            }
+
+            .nav-toggle {
+                display: inline-flex;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .page-wrapper {
+                padding-inline: 0.6rem;
+            }
+            .chat-card,
+            .side-card {
+                border-radius: 18px;
+            }
+            .bot-msg,
+            .user-msg {
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- Navbar -->
+<nav class="navbar">
+    <div class="navbar-inner">
+        <div class="logo">
+            <span>🤖</span>
+            <div>Echobot</div>
+        </div>
+
+        <button class="nav-toggle" id="navToggle" aria-label="Toggle navigation">☰</button>
+
+        <ul class="nav-links" id="navLinks">
+            <li><a href="/">Home</a></li>
+            <li><a href="/pricing">Features</a></li>
+            <li><a href="/contact" class="nav-btn">Contact</a></li>
+            <li><a href="/register" class="nav-btn">Sign Up</a></li>
+        </ul>
+    </div>
+</nav>
+
+<div class="page-wrapper">
+    <div class="chat-container">
+
+        <!-- Chat card -->
+        <div class="chat-card">
+            <div class="chat-header">
+                <div class="chat-header-left">
+                    <div class="chat-avatar">💬</div>
+                    <div class="chat-title">
+                        <h1>Chat with support</h1>
+                        <div class="chat-subtitle">Average reply time under 1 minute</div>
+                    </div>
+                </div>
+                <div class="status-pill">
+                    <span>●</span>
+                    <span>Online</span>
+                </div>
+            </div>
+
+            <div class="chat-body" id="chatBody">
+                <div class="bot-msg">Hello! How can I help you today?</div>
+            </div>
+
+            <form class="chat-input" id="chatForm">
+                <input
+                    type="text"
+                    id="message"
+                    placeholder="Ask anything about our products, pricing or support..."
+                    autocomplete="off"
+                    required
+                >
+                <button type="submit" aria-label="Send message">➤</button>
+            </form>
+        </div>
+
+        <!-- Side info -->
+        <aside class="side-card">
+            <div class="side-title">Need some ideas?</div>
+            <p class="side-desc">
+                Try asking about pricing, integrations, or how to embed this chatbot on your own website.
+            </p>
+
+            <div class="pill-row" style="margin-top:0.2rem;">
+                <a href="/pricing"> <div class="pill">💳 Pricing & plans</div></a>
+                <a href="/integration"><div class="pill">⚙️ Setup help</div></a>
+               <a href="/features"> <div class="pill">📦 Features</div></a>
+               <a href="/integration"> <div class="pill">🧩 Integrations</div></a>
+            </div>
+
+            <hr style="border-color: rgba(31, 41, 55, 0.9); margin: 0.8rem 0;">
+
+            <div class="side-title">Chatbot status</div>
+            <p class="side-desc">
+                Powered by AI and optimized using your business knowledge, available 24/7 to help your visitors.
+            </p>
+        </aside>
+    </div>
+</div>
+
+<footer>
+    <div class="footer-inner">
+        <div>© {{ current_year or 2025 }} Echobot. All rights reserved.</div>
+        <div class="footer-links">
+            <a href="/privacy">Privacy</a>
+            <a href="/terms">Terms</a>
+            <a href="/contact">Support</a>
+        </div>
+    </div>
+</footer>
+
+<script>
+    // Navbar toggle
+    const navToggle = document.getElementById("navToggle");
+    const navLinks = document.getElementById("navLinks");
+
+    navToggle.addEventListener("click", () => {
+        navLinks.classList.toggle("open");
+    });
+
+    // Chat logic
+    const form = document.getElementById("chatForm");
+    const bodyEl = document.getElementById("chatBody");
+    const input = document.getElementById("message");
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+
+        const msg = input.value.trim();
+        if (!msg) return;
+
+        bodyEl.innerHTML += `<div class="user-msg">${msg}</div>`;
+        input.value = "";
+
+        bodyEl.innerHTML += `<div class="bot-msg typing">Typing...</div>`;
+        bodyEl.scrollTop = bodyEl.scrollHeight;
+
+        try {
+            const res = await fetch("/chatbot", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ message: msg })
+            });
+
+            const data = await res.json();
+
+            const typingEl = document.querySelector(".typing");
+            if (typingEl) typingEl.remove();
+
+            bodyEl.innerHTML += `<div class="bot-msg">${data.reply || "Sorry, something went wrong."}</div>`;
+        } catch (err) {
+            const typingEl = document.querySelector(".typing");
+            if (typingEl) typingEl.remove();
+
+            bodyEl.innerHTML += `<div class="bot-msg" style="color:${getComputedStyle(document.body).getPropertyValue('--danger')};">Connection error. Please try again.</div>`;
+        }
+
+        bodyEl.scrollTop = bodyEl.scrollHeight;
+    });
+</script>
+
+</body>
+</html>

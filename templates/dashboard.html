@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Business AI Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='dashboard.css') }}">
+</head>
+
+<body>
+
+<!-- ================= NAVBAR ================= -->
+<nav class="navbar">
+    <div class="logo">🤖 Echobot</div>
+    <ul class="nav-links">
+        <li><a href="/login">Home</a></li>
+        <li><a href="#">Features</a></li>
+        <li><a href="/pricing">Up-Grade Plan</a></li>
+        <li><a href="/contact">Contact</a></li>
+        <li><a href="/login">Logout</a></li>
+        <li><a href="#" class="nav-btn">Dashboard</a></li>
+    </ul>
+    <span class="user">👋 {{ current_user.email }}</span>
+</nav>
+
+<div class="page-wrap">
+    <div class="glass">
+        <!-- yahan tumhara same form / logic as it is -->
+        
+<!-- ================= SUCCESS NOTIFICATION ================= -->
+{% with messages = get_flashed_messages(with_categories=true) %}
+{% if messages %}
+<div class="toast">
+    {% for category, message in messages %}
+        <div class="toast-msg {{ category }}">{{ message }}</div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endwith %}
+
+<!-- ================= DASHBOARD ================= -->
+<div class="glass">
+
+    <h1>Business AI Configuration</h1>
+    <p class="sub">Configure your AI chatbot using your business information.</p>
+
+    <!-- ================= FORM ================= -->
+    <form method="POST" enctype="multipart/form-data">
+
+        <div class="grid">
+
+            <!-- LEFT CARD -->
+            <div class="card">
+                <h3>Business Details</h3>
+
+                <label>Business Name</label>
+                <input type="text" name="name"
+                       value="{{ business.name if business else '' }}"
+                       required>
+
+                <label>Industry</label>
+                <select name="industry">
+                    <option>E-commerce</option>
+                    <option>Real Estate</option>
+                    <option>Education</option>
+                    <option>Technology</option>
+                </select>
+
+                <label>Website URL</label>
+                <input type="url" name="website"
+                       placeholder="https://example.com">
+
+                <label>Upload Documents</label>
+    <input type="file" name="doc" accept=".pdf,.txt">
+    <small class="hint">Upload a PDF or TXT with FAQs / info</small>
+
+            </div>
+
+            <!-- RIGHT CARD -->
+            <div class="card">
+                <h3>AI Knowledge Base</h3>
+
+                <label>Custom Instructions</label>
+                <textarea name="knowledge" rows="8"
+                          placeholder="Describe your business, services, FAQs...">{{ business.knowledge if business else '' }}</textarea>
+
+                {% if business %}
+                <label>Your API Key</label>
+                <div class="api">
+                    <input id="apiKey" value="{{ business.api_key }}" readonly>
+                    <button type="button" onclick="copyKey()">Copy</button>
+                </div>
+
+                <label>Embed Code</label>
+                <textarea readonly rows="5">
+<script src="https://yourdomain.com/widget.js"
+        data-api-key="{{ business.api_key }}">
+</script>
+                </textarea>
+                {% endif %}
+            </div>
+
+        </div>
+
+        <!-- ================= ACTIONS ================= -->
+        <div class="actions">
+            <button type="submit" class="save">💾 Save Changes</button>
+
+            {% if business %}
+                <a href="/chatbot" class="try-btn">🤖 Try Chatbot</a>
+            {% endif %}
+        </div>
+
+    </form>
+</div>
+
+<!-- ================= SCRIPT ================= -->
+<script>
+function copyKey() {
+    const key = document.getElementById("apiKey").value;
+    navigator.clipboard.writeText(key);
+    alert("✅ API Key copied successfully!");
+}
+</script>
+
+<div class="plan-bar">
+  <div class="plan-info">
+    <span class="pill plan-label">Plan</span>
+    <span class="plan-name">{{ current_user.plan }}</span>
+  </div>
+
+  <div class="usage-wrap">
+    <div class="usage-top">
+      <span class="usage-text">
+        Usage: {{ (business.monthly_usage if business else 0) }} / {{ PLAN_LIMITS[current_user.plan] }}
+      </span>
+      <span class="usage-percent">
+        {{ ((business.monthly_usage if business else 0) / PLAN_LIMITS[current_user.plan] * 100)|round(0) }}%
+      </span>
+    </div>
+
+    <div class="usage-bar">
+      <div class="usage-fill"
+           style="width: {{ ((business.monthly_usage if business else 0) / PLAN_LIMITS[current_user.plan] * 100)|round(0) }}%;"></div>
+    </div>
+  </div>
+
+  <a href="/pricing" class="upgrade-pill">Upgrade Plan</a>
+</div>
+
+
+    </div>
+</div>
+
+    
+
+
+
+</body>
+</html>

@@ -1,0 +1,9 @@
+Flask
+Flask-SQLAlchemy
+Flask-Login
+Werkzeug
+Flask-Mail
+pypdf
+requests
+stripe
+google-genai
